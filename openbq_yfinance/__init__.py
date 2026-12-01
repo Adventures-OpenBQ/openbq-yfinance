@@ -11,6 +11,11 @@ from openbq_yfinance.models.standard_chains import (
     STANDARD_CHAINS_ALIAS,
     StandardChainsFetcher,
 )
+from openbq_yfinance.models.standard_statements import (
+    EQUITY_INSTALLED,
+    STANDARD_FETCHERS,
+    STANDARD_STATEMENTS,
+)
 
 yfinance_provider = Provider(
     name='yfinance',
@@ -31,6 +36,7 @@ yfinance_provider = Provider(
         'YfinanceOptionsChains': ChainsFetcher,
         'YfinanceOptionsChainsLong': LongChainsFetcher,
         STANDARD_CHAINS_ALIAS: StandardChainsFetcher,
+        **STANDARD_FETCHERS,
         **RESOURCE_FETCHERS,
     },
 )
@@ -41,3 +47,8 @@ if DERIVATIVES_INSTALLED:
     # openbb-derivatives serves the standard model, so the chain joins its provider list there.
     # Moved after instrumenting: the capture identity stays the alias whichever way it is served.
     yfinance_provider.fetcher_dict['OptionsChains'] = yfinance_provider.fetcher_dict.pop(STANDARD_CHAINS_ALIAS)
+if EQUITY_INSTALLED:
+    # openbb-equity serves the standard statements, so Yahoo joins their provider lists there;
+    # the capture identity stays the alias, as for the option chain.
+    for _standard, _alias in STANDARD_STATEMENTS.items():
+        yfinance_provider.fetcher_dict[_standard] = yfinance_provider.fetcher_dict.pop(_alias)
