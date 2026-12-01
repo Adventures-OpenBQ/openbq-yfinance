@@ -6,6 +6,11 @@ from openbq_yfinance.models.prices import HistoricalFetcher, QuoteFetcher
 from openbq_yfinance.models.statements import IncomeFetcher, BalanceFetcher, CashFetcher
 from openbq_yfinance.models.options import ChainsFetcher, LongChainsFetcher
 from openbq_yfinance.models.resources import RESOURCE_FETCHERS
+from openbq_yfinance.models.standard_chains import (
+    DERIVATIVES_INSTALLED,
+    STANDARD_CHAINS_ALIAS,
+    StandardChainsFetcher,
+)
 
 yfinance_provider = Provider(
     name='yfinance',
@@ -25,9 +30,14 @@ yfinance_provider = Provider(
         'YfinanceCashFlowStatement': CashFetcher,
         'YfinanceOptionsChains': ChainsFetcher,
         'YfinanceOptionsChainsLong': LongChainsFetcher,
+        STANDARD_CHAINS_ALIAS: StandardChainsFetcher,
         **RESOURCE_FETCHERS,
     },
 )
 
 _configured_bridge()
 _instrument_provider(yfinance_provider)
+if DERIVATIVES_INSTALLED:
+    # openbb-derivatives serves the standard model, so the chain joins its provider list there.
+    # Moved after instrumenting: the capture identity stays the alias whichever way it is served.
+    yfinance_provider.fetcher_dict['OptionsChains'] = yfinance_provider.fetcher_dict.pop(STANDARD_CHAINS_ALIAS)
