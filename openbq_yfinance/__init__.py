@@ -44,7 +44,6 @@ if DERIVATIVES_INSTALLED:
     # openbb-derivatives serves the standard model, so the chain joins its provider list there.
     yfinance_provider.fetcher_dict['OptionsChains'] = yfinance_provider.fetcher_dict.pop(STANDARD_CHAINS_ALIAS)
 if EQUITY_INSTALLED:
-    # openbb-equity serves the standard statements, so Yahoo joins their provider lists there;
-    # the capture identity stays the alias, as for the option chain.
+    # openbb-equity serves the standard statements, so Yahoo joins their provider lists there.
     for _standard, _alias in STANDARD_STATEMENTS.items():
         yfinance_provider.fetcher_dict[_standard] = yfinance_provider.fetcher_dict.pop(_alias)
